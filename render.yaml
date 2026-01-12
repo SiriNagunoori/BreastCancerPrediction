@@ -1,0 +1,30 @@
+services:
+  # Backend Service
+  - type: web
+    name: breast-cancer-backend
+    env: python
+    plan: free
+    buildCommand: pip install -r breast_cancer_backend/requirements-deploy.txt
+    startCommand: cd breast_cancer_backend && gunicorn --bind 0.0.0.0:$PORT --workers 2 app:app
+    envVars:
+      - key: FLASK_DEBUG
+        value: False
+      - key: PORT
+        value: 10000
+      - key: PYTHON_VERSION
+        value: 3.11.0
+    healthCheckPath: /health
+
+  # Frontend Service
+  - type: web
+    name: breast-cancer-frontend
+    env: static
+    buildCommand: cd frontendmini && npm install && npm run build
+    staticPublishPath: frontendmini/build
+    envVars:
+      - key: REACT_APP_API_URL
+        sync: false  # Will be set manually to backend URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

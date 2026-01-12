@@ -15,10 +15,11 @@ import torch.nn.functional as F
 app = Flask(__name__)
 CORS(app)
 
-# Paths
-MODEL_PATH = r"D:\Breast Cancer Detection\breast_cancer_backend\models\breast_cancer_blood_model.pkl"
-SCALER_PATH = r"D:\Breast Cancer Detection\breast_cancer_backend\models\blood_scaler.pkl"
-UPLOAD_FOLDER = "uploads/"
+# Paths - use relative paths for deployment
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "models", "breast_cancer_blood_model.pkl")
+SCALER_PATH = os.path.join(BASE_DIR, "models", "blood_scaler.pkl")
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # Load models
@@ -26,8 +27,10 @@ model = joblib.load(MODEL_PATH)
 scaler = joblib.load(SCALER_PATH)
 cnn_model = load_cnn_model()
 
-# Tesseract path
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# Tesseract path - set only if TESSERACT_CMD env var is set, otherwise use system default
+tesseract_cmd = os.environ.get("TESSERACT_CMD")
+if tesseract_cmd:
+    pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
 
 # Expected features for blood report
 FEATURE_COLUMNS = [
@@ -124,5 +127,12 @@ def predict_mammogram():
     finally:
         os.remove(file_path)
 
+# Health check endpoint
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "healthy", "service": "breast-cancer-detection-api"}), 200
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    debug = os.environ.get("FLASK_DEBUG", "False").lower() == "true"
+    app.run(host="0.0.0.0", port=port, debug=debug)

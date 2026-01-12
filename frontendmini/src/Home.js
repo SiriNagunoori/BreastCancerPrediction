@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { FaUpload } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
+import config from './config';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -53,7 +54,7 @@ export default function Home() {
     formData.append("file", bloodReportFile);
 
     try {
-      const response = await fetch("http://127.0.0.1:5000/predict", {
+      const response = await fetch(config.ENDPOINTS.PREDICT, {
         method: "POST",
         body: formData,
       });
@@ -128,7 +129,7 @@ export default function Home() {
     formData.append("file", mammogramFile);
 
     try {
-      const response = await fetch("http://127.0.0.1:5000/predict_mammogram", {
+      const response = await fetch(config.ENDPOINTS.PREDICT_MAMMOGRAM, {
         method: "POST",
         body: formData,
       });

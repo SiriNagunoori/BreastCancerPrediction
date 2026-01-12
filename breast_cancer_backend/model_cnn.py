@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from torchvision import transforms
+import torchvision.transforms as transforms
 from PIL import Image
 
 class SimpleCNN(nn.Module):
@@ -31,8 +31,11 @@ class SimpleCNN(nn.Module):
         return x
 
 
+import os
+
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-MODEL_PATH = r"D:\Breast Cancer Detection\breast_cancer_backend\models\breast_cancer_model.pth"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "models", "breast_cancer_model.pth")
 
 def load_cnn_model():
     model = SimpleCNN().to(DEVICE)
